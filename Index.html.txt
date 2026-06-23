@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator RPM Lamacca - Sitti Hajar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    
+    <!-- Integrasi MathJax untuk Render Rumus Matematika yang Indah -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <!-- Memperbaiki URL CDN MathJax yang sebelumnya terputus atau typo -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* CSS Khusus untuk Tampilan Dokumen Output */
+        .document-view {
+            font-family: 'Times New Roman', Times, serif;
+            color: #000;
+            line-height: 1.6;
+        }
+        .document-view h1 { font-size: 1.8rem; font-weight: bold; text-align: center; margin-bottom: 1rem; text-transform: uppercase; }
+        .document-view h2 { font-size: 1.4rem; font-weight: bold; margin-top: 1.8rem; margin-bottom: 0.6rem; text-decoration: underline; page-break-after: avoid; }
+        .document-view h3 { font-size: 1.2rem; font-weight: bold; margin-top: 1.2rem; margin-bottom: 0.5rem; page-break-after: avoid; }
+        .document-view p { margin-bottom: 0.85rem; text-align: justify; }
+        .document-view table { width: 100%; border-collapse: collapse; margin-bottom: 1.2rem; page-break-inside: auto; }
+        .document-view tr { page-break-inside: avoid; page-break-after: auto; }
+        .document-view th, .document-view td { border: 1px solid #000; padding: 10px; vertical-align: top; }
+        .document-view th { background-color: #f3f4f6; font-weight: bold; text-align: center; }
+        .document-view ul, .document-view ol { margin-left: 1.8rem; margin-bottom: 1.2rem; }
+        .document-view ul { list-style-type: disc; }
+        .document-view ol { list-style-type: decimal; }
+        
+        /* Penanganan Pemisah Halaman */
+        .page-break { page-break-before: always; margin-top: 2.5rem; border-top: 2px dashed #aaa; padding-top: 1.5rem; }
+
+        /* Animasi Loading */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Tata Letak Cetak (Print) */
+        @media print {
+            body { background: white; color: black; }
+            .no-print { display: none !important; }
+            #printable-area { 
+                width: 100%; 
+                margin: 0; 
+                padding: 0; 
+                box-shadow: none; 
+                border: none; 
+            }
+            .page-break { border-top: none; padding-top: 0; page-break-before: always; margin-top: 0; }
+        }
+        
+        /* Modal Overlay */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-blue-900 text-white shadow-lg no-print">
+        <div class="container mx-auto px-6 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-calculator text-yellow-400"></i> Generator RPM Lamacca
+                </h1>
+                <p class="text-blue-200 text-sm mt-1">Sistem Cerdas Perancangan Pembelajaran Mendalam & Eksplorasi Matematis</p>
+            </div>
+            <div class="text-right">
+                <span class="bg-blue-800 px-4 py-2 rounded-full text-sm font-semibold border border-blue-600 shadow-inner block md:inline-block">
+                    <i class="fas fa-user-tie text-yellow-400 mr-1"></i> Kreator: Sitti Hajar
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Bagian Kiri: Form Input (Sembunyi saat print) -->
+        <div class="lg:col-span-4 bg-white rounded-xl shadow-md border border-gray-200 p-6 h-fit no-print space-y-6">
+            
+            <div>
+                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                    <i class="fas fa-sliders-h text-blue-600"></i> Parameter Pembelajaran
+                </h2>
+                
+                <form id="rpm-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Penyusun</label>
+                        <input type="text" id="input-nama" value="Sitti Hajar, S.Pd., M.Pd." class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Satuan Pendidikan (Sekolah)</label>
+                        <input type="text" id="input-sekolah" value="SMP Negeri 1" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Jenjang</label>
+                            <select id="input-jenjang" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="SMP">SMP / MTs</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Fase / Kelas / Smt</label>
+                            <input type="text" id="input-kelas" value="D / VII / Ganjil" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Tahun Ajaran</label>
+                            <input type="text" id="input-tahun" value="2023/2024" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Jumlah Pertemuan</label>
+                            <input type="number" id="input-pertemuan" value="2" min="1" max="10" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Alokasi Waktu Total</label>
+                        <input type="text" id="input-waktu" value="5 JP" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Mata Pelajaran</label>
+                        <input type="text" id="input-mapel" value="Matematika" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Elemen / Topik Spesifik Pembelajaran</label>
+                        <textarea id="input-elemen" rows="2" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: Bilangan Bulat dan Pecahan" required>Aljabar (Persamaan Linear Satu Variabel)</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Capaian Pembelajaran (CP)</label>
+                        <textarea id="input-cp" rows="4" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan Capaian Pembelajaran secara umum..." required>Di akhir fase D, peserta didik dapat mengenali, memprediksi dan menggeneralisasi pola dalam bentuk susunan benda dan bilangan. Mereka dapat menyatakan suatu situasi ke dalam bentuk aljabar. Mereka dapat menggunakan sifat-sifat operasi (komutatif, asosiatif, dan distributif) untuk menghasilkan bentuk aljabar yang ekuivalen. Peserta didik dapat memahami dan menyajikan persamaan linear satu variabel.</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex justify-center items-center gap-2 mt-4 shadow-md">
+                        <i class="fas fa-magic"></i> Generate Dokumen RPM
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bagian Kanan: Output Preview -->
+        <div class="lg:col-span-8 flex flex-col h-full gap-4">
+            
+            <!-- Toolbar Aksi -->
+            <div id="action-toolbar" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row justify-between items-center gap-3 no-print opacity-50 pointer-events-none transition-opacity duration-300">
+                <span class="text-sm font-medium text-gray-600 flex items-center gap-2">
+                    <i class="fas fa-check-circle text-green-500 hidden" id="status-icon"></i> 
+                    <span id="status-text">Menunggu pembuatan dokumen...</span>
+                </span>
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button id="btn-print" class="w-full sm:w-auto bg-gray-800 hover:bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fas fa-print"></i> Cetak (Print)
+                    </button>
+                    <button id="btn-word" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fas fa-file-word"></i> Unduh (.doc)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Area Dokumen (Printable) -->
+            <div id="printable-area" class="bg-white rounded-xl shadow-lg border border-gray-200 p-8 lg:p-12 min-h-[600px] relative overflow-y-auto">
+                
+                <!-- Loading State -->
+                <div id="loading-state" class="absolute inset-0 bg-white/95 z-10 hidden flex-col justify-center items-center rounded-xl p-6">
+                    <div class="loader mb-4"></div>
+                    <h3 class="text-lg font-bold text-gray-800">Menyusun Rencana Pembelajaran Mendalam...</h3>
+                    <p class="text-gray-500 text-sm text-center max-w-sm mt-2">AI sedang menganalisis materi, merancang strategi pedagogis, merancang LKPD per-pertemuan, serta mengompilasi rumus matematika agar berjalan sempurna. Mohon tunggu sekitar 20-45 detik.</p>
+                </div>
+
+                <!-- Hasil Output -->
+                <div id="output-content" class="document-view">
+                    <div class="flex flex-col items-center justify-center h-full text-gray-400 mt-20 no-print">
+                        <i class="fas fa-file-alt text-6xl mb-4 text-gray-300 animate-pulse"></i>
+                        <p class="font-semibold text-gray-600">Dokumen RPM akan tampil di sini.</p>
+                        <p class="text-sm mt-1">Lengkapi formulir di samping kiri, lalu klik "Generate".</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Peringatan Sistem -->
+    <div id="alert-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center modal-overlay no-print">
+        <div class="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4 transform scale-95 transition-transform duration-300">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-red-100 text-red-600 p-2 rounded-full">
+                    <i class="fas fa-exclamation-triangle text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900" id="alert-title">Peringatan</h3>
+            </div>
+            <p class="text-gray-600 mb-6 text-sm leading-relaxed" id="alert-message">Pesan error di sini.</p>
+            <div class="text-right">
+                <button onclick="closeModal()" class="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg font-medium transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        // Mendeklarasikan apiKey sebagai string kosong agar sistem runtime platform menyuntikkan kunci otomatis saat proses deploy dijalankan
+        const apiKey = ""; 
+
+        // DOM Elements
+        const form = document.getElementById('rpm-form');
+        const outputContent = document.getElementById('output-content');
+        const loadingState = document.getElementById('loading-state');
+        const actionToolbar = document.getElementById('action-toolbar');
+        const statusText = document.getElementById('status-text');
+        const statusIcon = document.getElementById('status-icon');
+        const btnPrint = document.getElementById('btn-print');
+        const btnWord = document.getElementById('btn-word');
+
+        // Modal Functions
+        function showModal(title, message) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            const modal = document.getElementById('alert-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.children[0].classList.remove('scale-95'), 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('alert-modal');
+            modal.children[0].classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Fetch API dengan Exponential Backoff
+        async function fetchWithRetry(url, options, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(`HTTP ${response.status}: ${errorData.error?.message || 'Unknown Error'}`);
+                    }
+                    return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                    console.warn(`Fetch gagal. Mencoba ulang dalam ${delays[i]}ms...`, e);
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // Form Submit Handler
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Collect Data
+            const data = {
+                nama: document.getElementById('input-nama').value,
+                sekolah: document.getElementById('input-sekolah').value,
+                jenjang: document.getElementById('input-jenjang').value,
+                kelas: document.getElementById('input-kelas').value,
+                tahun: document.getElementById('input-tahun').value,
+                pertemuan: parseInt(document.getElementById('input-pertemuan').value),
+                waktu: document.getElementById('input-waktu').value,
+                mapel: document.getElementById('input-mapel').value,
+                elemen: document.getElementById('input-elemen').value,
+                cp: document.getElementById('input-cp').value,
+            };
+
+            // UI State Update
+            loadingState.classList.remove('hidden');
+            loadingState.classList.add('flex');
+            actionToolbar.classList.add('opacity-50', 'pointer-events-none');
+            statusIcon.classList.add('hidden');
+            statusText.innerText = "Memproses dengan AI...";
+
+            // Bangun Prompt Pengalaman Belajar Secara Dinamis dengan Tabel Memahami, Mengaplikasi, Merefleksi
+            let pengalamanBelajarPrompt = `(Buat skenario pembelajaran yang terbagi menjadi ${data.pertemuan} Pertemuan. Gunakan format tabel untuk setiap bagian Pendahuluan, Kegiatan Inti, dan Penutup di masing-masing pertemuan).\n\n`;
+            
+            for (let i = 1; i <= data.pertemuan; i++) {
+                if (i === 1) {
+                    pengalamanBelajarPrompt += `<h3>Pertemuan 1 (Asesmen Diagnostik & Materi Awal)</h3>
+            - **Pendahuluan**: WAJIB masukkan rincian deskripsi ini: Kategori "Berkesadaran, Bermakna": "Guru membuka pelajaran dengan salam dan berdoa, memperhatikan kesiapan murid, memeriksa kehadiran, kerapian pakaian, kerapian posisi, dan tempat duduk murid, Mengatur posisi duduk murid, mengkondisikan kelas dan memastikan kelas bersih dan nyaman (Adiwiyata) agar proses pembelajaran berlangsung menyenangkan, Melaksanakan Ice Breaking (Menggembirakan) untuk mencairkan suasana dan menambah semangat belajar murid., Guru mengingatkan kepakatan kelas, Guru melakukan apersepsi untuk menumbuhkan kesadaran dan perilaku anti perundungan pada murid, Guru mengaitkan pembelajaran dengan pengalaman sehari-hari, Guru menyampaikan Capaian Pembelajaran dan tujuan pembelajaran yang akan dicapai."
+            - **Kegiatan Inti**: WAJIB dibuat dalam format **Tabel Kegiatan Inti** dengan struktur kolom: 
+              1. **Fase Kegiatan** (Memahami / Mengaplikasi / Merefleksi)
+              2. **Deskripsi Aktivitas Guru & Siswa** (Integrasikan Asesmen Diagnostik dan tahapan awal model pembelajaran penemuan/PBL)
+              3. **Prinsip Pembelajaran** (Wajib cantumkan secara spesifik: "Berkesadaran", "Bermakna", dan/atau "Menggembirakan" pada masing-masing fase)
+              4. **Waktu** (Menit)
+              *Isi tiap baris fase:*
+              * **Fase Memahami**: Siswa mengerjakan Asesmen Diagnostik untuk mengetahui kesiapan belajar, lalu masuk to orientasi masalah/materi dasar. Prinsip Pembelajaran: Berkesadaran & Bermakna.
+              * **Fase Mengaplikasi**: Siswa menguji pemecahan masalah sederhana terkait materi dasar secara mandiri atau kelompok. Prinsip Pembelajaran: Bermakna & Menggembirakan.
+              * **Fase Merefleksi**: Guru menuntun siswa untuk mengonfirmasi pemahaman awal dan mencatat kesulitan utama. Prinsip Pembelajaran: Berkesadaran.
+            - **Penutup**: Kegiatan Refleksi singkat, Kesimpulan awal, dan Tindak Lanjut.\n\n`;
+                } else if (i === data.pertemuan && data.pertemuan > 1) {
+                    pengalamanBelajarPrompt += `<h3>Pertemuan ${i} (Asesmen Formatif)</h3>
+            - **Pendahuluan**: Apersepsi materi pertemuan sebelumnya, sapaan, doa, dan ice breaking (Berkesadaran, Bermakna, Menggembirakan).
+            - **Kegiatan Inti**: WAJIB dibuat dalam format **Tabel Kegiatan Inti** dengan struktur kolom:
+              1. **Fase Kegiatan** (Memahami / Mengaplikasi / Merefleksi)
+              2. **Deskripsi Aktivitas Guru & Siswa** (Fokus pada penguatan akhir dan pengerjaan Asesmen Formatif)
+              3. **Prinsip Pembelajaran** (Wajib cantumkan secara spesifik: "Berkesadaran", "Bermakna", dan/atau "Menggembirakan" pada masing-masing fase)
+              4. **Waktu** (Menit)
+              *Isi tiap baris fase:*
+              * **Fase Memahami**: Mereview seluruh konsep yang telah dipelajari pada pertemuan-pertemuan sebelumnya, menjawab pertanyaan pengingat. Prinsip Pembelajaran: Berkesadaran & Bermakna.
+              * **Fase Mengaplikasi**: Siswa mengerjakan Asesmen Formatif secara tertulis dan mandiri untuk menguji tingkat pencapaian kompetensi secara mendalam. Prinsip Pembelajaran: Bermakna.
+              * **Fase Merefleksi**: Diskusi interaktif membahas solusi soal tersulit, menilai kelebihan dan kelemahan proses belajar siswa. Prinsip Pembelajaran: Berkesadaran & Menggembirakan.
+            - **Penutup**: Refleksi akhir, Kesimpulan menyeluruh, dan penyampaian materi pekan depan.\n\n`;
+                } else {
+                    pengalamanBelajarPrompt += `<h3>Pertemuan ${i} (Pendalaman Materi)</h3>
+            - **Pendahuluan**: Apersepsi materi pertemuan sebelumnya, sapaan, doa, dan ice breaking.
+            - **Kegiatan Inti**: WAJIB dibuat dalam format **Tabel Kegiatan Inti** dengan struktur kolom:
+              1. **Fase Kegiatan** (Memahami / Mengaplikasi / Merefleksi)
+              2. **Deskripsi Aktivitas Guru & Siswa** (Fokus pada pendalaman, eksplorasi konsep lanjut, kolaborasi kelompok, dan penyelesaian masalah matematis yang lebih kompleks/HOTS)
+              3. **Prinsip Pembelajaran** (Wajib cantumkan secara spesifik: "Berkesadaran", "Bermakna", dan/atau "Menggembirakan" pada masing-masing fase)
+              4. **Waktu** (Menit)
+              *Isi tiap baris fase:*
+              * **Fase Memahami**: Siswa mengeksplorasi contoh masalah kontekstual yang lebih rumit, menganalisis struktur aljabar/matematikanya. Prinsip Pembelajaran: Berkesadaran & Bermakna.
+              * **Fase Mengaplikasi**: Kerja kelompok kolaboratif menyelesaikan tantangan pengerjaan LKPD Kelompok, merancang alternatif solusi. Prinsip Pembelajaran: Bermakna & Menggembirakan.
+              * **Fase Merefleksi**: Presentasi kelompok, saling memberikan umpan balik (peer assessment) dan perbaikan konsep. Prinsip Pembelajaran: Berkesadaran.\n\n`;
+                }
+            }
+
+            // Bangun Prompt Instruksi detail untuk LKPD per pertemuan
+            let lkpdPrompt = "";
+            for (let i = 1; i <= data.pertemuan; i++) {
+                lkpdPrompt += `
+                - **LKPD Pertemuan ${i}**: Buatkan satu set Lembar Kerja Peserta Didik (LKPD) yang LENGKAP untuk Pertemuan ${i} (bukan ringkasan!). Harus berisi:
+                  1. Kop LKPD (Nama Siswa/Kelompok, Kelas, Tanggal).
+                  2. Tujuan Pembelajaran Khusus Pertemuan ${i}.
+                  3. **Aktivitas Pembelajaran Utama (Mandiri/Kelompok)**: Tuliskan skenario aktivitas instruksional/penuntun yang runut dan logis secara matematis berdasarkan sintaks model pembelajaran (Discovery / PBL).
+                  4. **Lembar Kerja/Uji Pemahaman**: Sediakan minimal 3 butir soal matematika yang relevan dengan porsi materi Pertemuan ${i}, lengkap dengan petunjuk pengerjaan dan ruang kosong bertuliskan "Langkah Penyelesaian:" atau sejenisnya secara rapi di dalam tabel/box HTML agar siap dicetak.
+                `;
+            }
+
+            // Construct System Prompt & User Prompt
+            const systemPrompt = `Anda adalah seorang ahli Kurikulum Merdeka, programmer profesional, dan guru Matematika SMP yang sangat berpengalaman bernama Sitti Hajar. Tugas Anda adalah menghasilkan sebuah dokumen Rencana Pembelajaran Mendalam (RPM) yang sangat komprehensif, akademis, inovatif, dan praktis.
+            
+            PENTING: Output Anda HARUS murni berisi tag HTML yang siap disematkan ke dalam <div>. JANGAN gunakan tag <html>, <head>, atau <body>. JANGAN membungkus output dengan markdown backticks (seperti \`\`\`html). Langsung mulai dengan tag <h1>, <h2>, dll. Gunakan tag tabel dengan baik. Jika Anda butuh pindah halaman (misal sebelum Lampiran atau Handout), gunakan <div class="page-break"></div>.
+            
+            PERSYARATAN FORMAT MATEMATIKA:
+            - Untuk setiap ekspresi matematika, rumus, lambang aljabar, pecahan, atau variabel, gunakan format LaTeX yang diapit satu simbol dollar ($...$) untuk matematika inline, atau dua simbol dollar ($$...$$) untuk matematika display (misalnya: $x + 5 = 12$ atau $ax^2 + bx + c = 0$).
+            - Jangan menggunakan tag matematika mentah buatan sendiri atau huruf miring biasa. MathJax akan secara otomatis memformat tulisan di dalam tanda $tersebut menjadi simbol matematika yang sangat indah. Pastikan tidak ada simbol$ liar atau tidak berpasangan agar tidak merusak proses render.`;
+
+            const userPrompt = `Buatkan Rencana Pembelajaran Mendalam (RPM) Lamacca secara detail berdasarkan data berikut:
+            - Nama Penyusun: ${data.nama}
+            - Satuan Pendidikan: ${data.sekolah}
+            - Jenjang Pendidikan: ${data.jenjang}
+            - Fase/Kelas/Semester: ${data.kelas}
+            - Tahun Ajaran: ${data.tahun}
+            - Mata Pelajaran: ${data.mapel}
+            - Alokasi Waktu: ${data.waktu}
+            - Elemen/Topik: ${data.elemen}
+            - Capaian Pembelajaran: ${data.cp}
+
+            Dokumen HTML yang dihasilkan WAJIB mencakup struktur berurutan berikut secara persis:
+
+            <h1>Rencana Pembelajaran Mendalam (RPM) Lamacca</h1>
+            <p style="text-align:center; font-style:italic;">Oleh: ${data.nama}</p>
+
+            <h2>1. Identitas Modul</h2>
+            (Buatkan tabel yang berisi rincian data di atas, dan WAJIB tambahkan komponen baris 'Capaian Pembelajaran' dengan isi persis seperti yang diinput ini: "${data.cp}" di dalam tabel identitas tersebut).
+
+            <h2>2. Identifikasi</h2>
+            (Buatkan sub-judul <h3> dan jabarkan dalam poin atau paragraf/tabel):
+            - Murid: (Analisis Pengetahuan Awal, Minat, Latar Belakang, Kebutuhan Belajar, Aspek Lainnya)
+            - Materi: (Relevansi topik ${data.elemen}, Tingkat Kesulitan, Struktur Materi)
+            - Dimensi Profil Pelajar Pancasila: (Jabarkan penguatan Penalaran kritis, Kemandirian, Kolaborasi, Komunikasi)
+
+            <h2>3. Desain Pembelajaran</h2>
+            - Capaian Pembelajaran (Gunakan isi CP yang telah diinput ini: "${data.cp}")
+            - Lintas Disiplin Ilmu
+            - Tujuan Pembelajaran (Gunakan format ABCD - Audience, Behavior, Condition, Degree)
+            - Topik Pembelajaran
+            - Praktek Pedagogis (Gunakan Model Pembelajaran Berbasis Masalah (PBL) dan Penemuan (Discovery))
+            - Metode Pembelajaran
+            - Pendekatan Pembelajaran: Pembelajaran Mendalam (Deep Learning)
+            - Asesmen (Diagnostik, Formatif)
+            - Kemitraan Pembelajaran
+            - Lingkungan Pembelajaran (Ruang Fisik, Ruang Virtual, Budaya Belajar)
+            - Pemanfaatan Digital
+
+            <h2>4. Pengalaman Belajar</h2>
+            ${pengalamanBelajarPrompt}
+
+            <div class="page-break"></div>
+
+            <h2>5. Lampiran</h2>
+            (Berikut adalah lembar kerja dan materi pendukung yang dijabarkan secara utuh dan lengkap).
+            
+            <h3>A. Lembar Kerja Peserta Didik (LKPD) Setiap Pertemuan</h3>
+            ${lkpdPrompt}
+
+            <h3>B. Bahan Ajar Terperinci</h3>
+            (Rangkuman materi naratif terperinci mengenai topik ${data.elemen} beserta rumus-rumus penyelesaiannya menggunakan format MathJax $...$)
+
+            <h3>C. Media Pembelajaran</h3>
+            (Detail media cetak, visual, maupun tautan media pembelajaran interaktif digital yang digunakan).
+
+            <h3>D. Rubrik Kinerja & KKTP</h3>
+            (Tabel penilaian rubrik kinerja berkelompok / mandiri secara detail beserta Kriteria Ketercapaian Tujuan Pembelajaran).
+
+            <h3>E. Refleksi Guru & Siswa</h3>
+            (Pertanyaan reflektif mendalam untuk mengevaluasi proses pembelajaran).
+
+            <div class="page-break"></div>
+
+            <h2>6. Bank Evaluasi</h2>
+            - **10 Soal Pilihan Ganda (Opsi A-D)**: Berikan 10 soal HOTS pilihan ganda yang bervariasi dari tingkat mudah ke sulit lengkap dengan rumus matematika terkait ${data.elemen} menggunakan simbol LaTeX yang diapit tanda $.
+            - **5 Soal Uraian HOTS**: Lengkap dengan persoalan pemecahan masalah kontekstual nyata.
+            - **Kunci Jawaban & Pedoman Penskoran**: Lengkap dengan rubrik penskoran dan penyelesaian analitis langkah demi langkah untuk setiap soal.
+
+            <div class="page-break"></div>
+
+            <h2>7. Handout Siswa Premium</h2>
+            (Buatkan konten yang sangat ringkas, komunikatif, visual/menggunakan tabel yang rapi, dan pas dalam tepat SATU halaman cetak tanpa terpotong untuk dibagikan langsung kepada murid SMP sebagai cheatsheet belajar mandiri yang keren).
+            `;
+
+            try {
+                // Menggunakan URL yang terintegrasi langsung dengan platform runtime
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                let generatedHTML = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!generatedHTML) throw new Error("Gagal menerima respons yang valid dari AI.");
+
+                // Bersihkan pembungkus markdown block jika AI menyertakannya
+                generatedHTML = generatedHTML.replace(/^```html/i, '').replace(/^```/i, '').replace(/```$/i, '').trim();
+
+                // Render ke DOM
+                outputContent.innerHTML = generatedHTML;
+
+                // Trigger MathJax Typesetting untuk merender rumus matematika yang baru di-generate
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise([outputContent]).catch((err) => console.error("MathJax Render Error:", err));
+                }
+
+                // Update UI State on Success
+                actionToolbar.classList.remove('opacity-50', 'pointer-events-none');
+                statusIcon.classList.remove('hidden');
+                statusText.innerText = "Dokumen RPM berhasil dibuat & Rumus Matematika Ter-render!";
+
+            } catch (error) {
+                console.error("API Error:", error);
+                showModal("Gagal Membuat Dokumen", "Terjadi kesalahan saat menghubungi kecerdasan buatan: " + error.message + ". Silakan coba beberapa saat lagi.");
+                
+                // Kembalikan status jika gagal
+                statusText.innerText = "Pembuatan dokumen gagal.";
+            } finally {
+                loadingState.classList.add('hidden');
+                loadingState.classList.remove('flex');
+            }
+        });
+
+        // Print Action
+        btnPrint.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Export to Word Action (.doc)
+        btnWord.addEventListener('click', () => {
+            if (!outputContent.innerHTML || outputContent.innerHTML.includes("Dokumen RPM akan tampil di sini")) {
+                showModal("Data Kosong", "Tidak ada dokumen untuk diunduh. Silakan generate RPM terlebih dahulu.");
+                return;
+            }
+
+            const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                                  xmlns:w='urn:schemas-microsoft-com:office:word' 
+                                  xmlns='[http://www.w3.org/TR/REC-html40](http://www.w3.org/TR/REC-html40)'>
+            <head>
+                <meta charset='utf-8'>
+                <title>RPM Export</title>
+                <style>
+                    body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; }
+                    h1 { font-size: 16pt; font-weight: bold; text-align: center; text-transform: uppercase; }
+                    h2 { font-size: 14pt; font-weight: bold; text-decoration: underline; margin-top: 20pt; }
+                    h3 { font-size: 12pt; font-weight: bold; margin-top: 15pt; }
+                    p { text-align: justify; margin-bottom: 10pt; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 15pt; border: 1px solid black; }
+                    th, td { border: 1px solid black; padding: 6pt; vertical-align: top; }
+                    th { background-color: #e2e2e2; font-weight: bold; text-align: center; }
+                    .page-break { page-break-before: always; }
+                    ul, ol { margin-left: 20pt; margin-bottom: 10pt; }
+                </style>
+            </head><body>`;
+            
+            const footer = "</body></html>";
+            
+            // Clean up HTML content for Word
+            let htmlContent = outputContent.innerHTML;
+            
+            const fullHtml = header + htmlContent + footer;
+            
+            // Create Blob
+            const blob = new Blob(['\ufeff', fullHtml], {
+                type: 'application/msword'
+            });
+            
+            // Generate link and download
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('A');
+            link.href = url;
+            link.download = `RPM_Lamacca_${document.getElementById('input-mapel').value}.doc`;
+            document.body.appendChild(link);
+            if (navigator.msSaveOrOpenBlob) {
+                navigator.msSaveOrOpenBlob(blob, link.download); // IE10-11
+            } else {
+                link.click(); // Standard browsers
+            }
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+
+    </script>
+</body>
+</html>
